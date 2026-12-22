@@ -1,0 +1,40 @@
+name: Refresh domain list
+
+on:
+  schedule:
+    - cron: "17 2 * * *"   # daily, 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/sync-domains.js
+      - run: node scripts/validate-domains.js
+      - name: Commit changes
+        id: commit
+        run: |
+          git config user.name "dispo-guard bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data packages
+          if git diff --cached --quiet; then echo "No changes"; echo "changed=false" >> $GITHUB_OUTPUT; exit 0; fi
+          node scripts/bump-version.js patch
+          git add -A
+          git commit -m "chore: daily domain list refresh"
+          git push
+          echo "changed=true" >> $GITHUB_OUTPUT
+
+  publish:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/publish.yml
+    secrets: inherit
+    permissions: { contents: read, id-token: write }

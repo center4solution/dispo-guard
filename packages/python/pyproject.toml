@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dispo-guard"
+version = "1.1.0"
+description = "Detect disposable / temporary email addresses, with custom include and exclude lists"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["disposable", "email", "temporary", "validation"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dispo_guard = ["domains.json", "py.typed"]
+
+[project.urls]
+Homepage = "https://github.com/center4solution/dispo-guard"
+Source = "https://github.com/center4solution/dispo-guard"
+Issues = "https://github.com/center4solution/dispo-guard/issues"

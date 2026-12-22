@@ -1,0 +1,36 @@
+name: Report a disposable domain
+description: Suggest a temporary / throwaway email domain that dispo-guard is missing
+title: "[domain] "
+labels: ["new-domain"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping! Approved domains are added for every user in all 6 packages.
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      description: Just the domain, without the @ part
+      placeholder: spamdomain.xyz
+    validations:
+      required: true
+  - type: input
+    id: proof
+    attributes:
+      label: Proof
+      description: Link to the temp-mail site that hands out this domain (or describe where you saw it)
+      placeholder: https://some-temp-mail-site.com
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything else (e.g. you are already blocking it with include)
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Check
+      options:
+        - label: This is not a normal email provider that real people use (like Gmail or Outlook)
+          required: true

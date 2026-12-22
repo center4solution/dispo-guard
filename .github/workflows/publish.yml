@@ -1,0 +1,88 @@
+name: Publish
+
+# Publishes every package whose version is not on its registry yet.
+# Runs when package versions change on main, after the daily refresh, or by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/*/package.json"
+      - "packages/python/pyproject.toml"
+      - "packages/ruby/*.gemspec"
+      - "packages/dotnet/src/**/*.csproj"
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, registry-url: "https://registry.npmjs.org" }
+      - name: Publish if new version
+        working-directory: packages/js
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "dispo-guard@$V" version >/dev/null 2>&1; then echo "npm $V already published"; exit 0; fi
+          node test.js
+          npm publish --provenance --access public
+
+  pypi:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Check version
+        id: v
+        working-directory: packages/python
+        run: |
+          V=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          if curl -sf "https://pypi.org/pypi/dispo-guard/$V/json" >/dev/null; then echo "PyPI $V already published"; echo "skip=true" >> $GITHUB_OUTPUT; fi
+      - name: Build
+        if: steps.v.outputs.skip != 'true'
+        working-directory: packages/python
+        run: pip install build pytest && pytest -q && python -m build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        if: steps.v.outputs.skip != 'true'
+        with:
+          packages-dir: packages/python/dist
+          password: ${{ secrets.PYPI_TOKEN }}
+
+  rubygems:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "3.3" }
+      - name: Publish if new version
+        working-directory: packages/ruby
+        env: { GEM_HOST_API_KEY: "${{ secrets.RUBYGEMS_API_KEY }}" }
+        run: |
+          if [ -z "$GEM_HOST_API_KEY" ]; then echo "RUBYGEMS_API_KEY not set, skipping"; exit 0; fi
+          V=$(ruby -e 'puts Gem::Specification.load("dispo_guard.gemspec").version')
+          if gem list -r -e -a dispo_guard | grep -q "[( ]$V[,)]"; then echo "gem $V already published"; exit 0; fi
+          gem build dispo_guard.gemspec
+          gem push "dispo_guard-$V.gem"
+
+  nuget:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - name: Publish if new version
+        working-directory: packages/dotnet/src/DispoGuard
+        env: { NUGET_API_KEY: "${{ secrets.NUGET_API_KEY }}" }
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then echo "NUGET_API_KEY not set, skipping"; exit 0; fi
+          dotnet pack -c Release -o out
+          dotnet nuget push "out/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

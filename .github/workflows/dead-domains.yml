@@ -1,0 +1,36 @@
+name: Find dead domains
+
+on:
+  workflow_dispatch:
+    inputs:
+      remove:
+        description: "Remove dead domains from the list (otherwise report only)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "43 3 1 * *"   # monthly report, 1st of the month
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/find-dead-domains.js ${{ inputs.remove && '--remove' || '' }}
+      - run: node scripts/validate-domains.js
+      - uses: actions/upload-artifact@v4
+        with: { name: dead-domains-report, path: data/dead-domains.json }
+      - name: Commit removals
+        if: ${{ inputs.remove }}
+        run: |
+          git config user.name "dispo-guard bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data packages
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "chore: remove dead domains"
+          git push

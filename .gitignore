@@ -1,0 +1,12 @@
+node_modules/
+vendor/
+__pycache__/
+*.egg-info/
+dist/
+build/
+bin/
+obj/
+*.gem
+.pytest_cache/
+composer.lock
+data/dead-domains.json

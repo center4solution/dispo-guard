@@ -1,0 +1,51 @@
+{
+  "name": "dispo-guard",
+  "version": "1.1.0",
+  "description": "Detect disposable / temporary email addresses, with custom include and exclude lists",
+  "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    },
+    "./domains.json": "./domains.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cli.js",
+    "domains.json",
+    "index.d.ts",
+    "index.js",
+    "index.mjs"
+  ],
+  "scripts": {
+    "test": "node test.js && node ../../scripts/validate-domains.js"
+  },
+  "keywords": [
+    "disposable",
+    "email",
+    "temporary",
+    "burner",
+    "blocklist",
+    "validation"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/center4solution/dispo-guard.git",
+    "directory": "packages/js"
+  },
+  "homepage": "https://github.com/center4solution/dispo-guard",
+  "bugs": {
+    "url": "https://github.com/center4solution/dispo-guard/issues"
+  },
+  "bin": {
+    "dispo-guard": "cli.js"
+  }
+}
