@@ -4,7 +4,7 @@ require "json"
 require "set"
 
 module DispoGuard
-  VERSION = "1.1.0"
+  VERSION = "1.1.1"
 
   def self.default_domains
     @default_domains ||= JSON.parse(File.read(File.join(__dir__, "dispo_guard", "domains.json"))).freeze
