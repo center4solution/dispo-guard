@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name        = "dispo_guard"
-  s.version     = "1.1.1"
+  s.version     = "1.1.2"
   s.summary     = "Detect disposable / temporary email addresses"
   s.description = "Detect disposable email addresses, with custom include and exclude lists and a Rails validator."
   s.authors     = ["Your Name"]

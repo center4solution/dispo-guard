@@ -7,7 +7,7 @@ from importlib import resources
 from typing import Iterable, Optional
 
 __all__ = ["Checker", "is_disposable", "default_domains", "get_domain"]
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 
 
 @lru_cache(maxsize=1)

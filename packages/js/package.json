@@ -1,6 +1,6 @@
 {
   "name": "dispo-guard",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Detect disposable / temporary email addresses, with custom include and exclude lists",
   "main": "index.js",
   "module": "index.mjs",
